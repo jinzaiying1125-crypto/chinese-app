@@ -249,7 +249,7 @@ function renderTeacher() {
     html += `<div class="share-box">
       <h3>공유 링크가 만들어졌어요!</h3>
       <p>이 링크를 카카오톡으로 학생들에게 보내주세요.<br>학생들이 링크를 열면 오늘 문장이 바로 보여요.</p>
-      <div class="share-url">${shareUrl}</div>
+      <a href="${shareUrl}" target="_blank" style="display:block;background:#f5f5f0;border-radius:10px;padding:12px;font-size:14px;color:#1D9E75;font-weight:600;text-align:center;margin-bottom:10px;text-decoration:none;">탭해서 바로 확인하기 →</a>
       <button class="copy-btn${copied?' copied':''}" onclick="copyLink()">${copied?'복사됐어요!':'링크 복사하기'}</button>
     </div>`;
   }
