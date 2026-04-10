@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="오늘의 중국어">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<title>오늘의 중국어 3문장</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #1a1a1a; min-height: 100vh; }
+  .app { max-width: 430px; margin: 0 auto; padding: 0 0 40px; }
+
+  .header { background: #fff; border-bottom: 1px solid #ebebeb; padding: 16px 20px 14px; position: sticky; top: 0; z-index: 10; }
+  .header h1 { font-size: 17px; font-weight: 600; }
+  .header p { font-size: 12px; color: #888; margin-top: 2px; }
+
+  .mode-toggle { display: flex; gap: 0; background: #fff; border-bottom: 1px solid #ebebeb; }
+  .mode-btn { flex: 1; padding: 12px; border: none; background: transparent; font-size: 14px; cursor: pointer; color: #888; border-bottom: 2px solid transparent; transition: all 0.15s; }
+  .mode-btn.active { color: #1a1a1a; font-weight: 600; border-bottom: 2px solid #1a1a1a; }
+
+  .content { padding: 20px 16px; }
+
+  .date-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .date-text { font-size: 13px; color: #888; }
+  .progress-text { font-size: 13px; color: #1D9E75; font-weight: 600; }
+
+  .sentence-card { background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 12px; border: 1px solid #ebebeb; }
+  .sentence-card.memorized { opacity: 0.45; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .sentence-num { font-size: 11px; color: #bbb; letter-spacing: 0.08em; font-weight: 600; }
+  .check-btn { display: flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 20px; border: 1px solid #e0e0e0; background: transparent; font-size: 12px; cursor: pointer; color: #999; }
+  .check-btn.done { background: #E1F5EE; border-color: #5DCAA5; color: #0F6E56; font-weight: 600; }
+  .check-dot { width: 7px; height: 7px; border-radius: 50%; background: #ddd; flex-shrink: 0; }
+  .check-btn.done .check-dot { background: #1D9E75; }
+
+  .chinese { font-size: 24px; font-weight: 600; line-height: 1.4; margin-bottom: 6px; }
+  .keyword { background: #FEF3C7; color: #92400E; border-radius: 3px; padding: 0 2px; }
+  .pinyin { font-size: 14px; color: #1D9E75; margin-bottom: 6px; font-weight: 500; }
+  .korean { font-size: 15px; color: #555; margin-bottom: 10px; }
+  .keywords-row { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; border-top: 1px solid #f0f0f0; }
+  .kw-tag { background: #FEF3C7; color: #92400E; border-radius: 20px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+
+  .empty-card { background: #fafafa; border: 1.5px dashed #e0e0e0; border-radius: 16px; padding: 28px; margin-bottom: 12px; text-align: center; color: #ccc; font-size: 14px; }
+
+  .share-box { background: #fff; border-radius: 16px; padding: 18px; margin-top: 8px; border: 1px solid #ebebeb; }
+  .share-box h3 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .share-box p { font-size: 12px; color: #888; margin-bottom: 12px; line-height: 1.6; }
+  .share-url { background: #f5f5f0; border-radius: 10px; padding: 10px 12px; font-size: 11px; color: #666; word-break: break-all; margin-bottom: 10px; }
+  .copy-btn { width: 100%; padding: 13px; border-radius: 12px; background: #1a1a1a; color: #fff; border: none; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .copy-btn:active { opacity: 0.8; }
+  .copy-btn.copied { background: #1D9E75; }
+
+  .teacher-section {}
+  .card-editor { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid #ebebeb; }
+  .card-editor-title { font-size: 12px; color: #bbb; margin-bottom: 12px; font-weight: 600; letter-spacing: 0.05em; }
+  .input-group { margin-bottom: 10px; }
+  .input-group label { font-size: 12px; color: #888; margin-bottom: 4px; display: block; }
+  .input-group input { width: 100%; padding: 10px 12px; border: 1px solid #e8e8e8; border-radius: 10px; font-size: 15px; background: #fafafa; color: #1a1a1a; outline: none; }
+  .input-group input:focus { border-color: #1a1a1a; background: #fff; }
+  .generate-btn { width: 100%; padding: 14px; border-radius: 12px; background: #1a1a1a; color: #fff; border: none; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 4px; }
+  .generate-btn:active { opacity: 0.8; }
+
+  .lock-section { text-align: center; padding: 40px 20px; }
+  .lock-icon { font-size: 36px; margin-bottom: 16px; }
+  .lock-section p { font-size: 14px; color: #888; margin-bottom: 16px; }
+  .lock-section input { width: 100%; max-width: 200px; padding: 12px; text-align: center; border: 1px solid #e8e8e8; border-radius: 12px; font-size: 20px; letter-spacing: 0.3em; background: #fafafa; color: #1a1a1a; outline: none; }
+  .unlock-btn { margin-top: 12px; display: block; width: 100%; max-width: 200px; margin-left: auto; margin-right: auto; padding: 12px; border: 1px solid #e8e8e8; border-radius: 12px; background: #fff; color: #1a1a1a; font-size: 15px; cursor: pointer; }
+  .pw-hint { font-size: 12px; color: #ccc; margin-top: 10px; }
+
+  .empty-state { text-align: center; padding: 48px 20px; color: #ccc; }
+  .empty-state p { font-size: 14px; line-height: 1.8; }
+
+  .install-hint { background: #fff; border: 1px solid #ebebeb; border-radius: 16px; padding: 14px 16px; margin-bottom: 16px; font-size: 13px; color: #888; line-height: 1.6; }
+  .install-hint strong { color: #1a1a1a; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>오늘의 중국어 3문장</h1>
+    <p id="header-date"></p>
+  </div>
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="btn-student" onclick="switchMode('student')">학생</button>
+    <button class="mode-btn" id="btn-teacher" onclick="switchMode('teacher')">선생님</button>
+  </div>
+  <div class="content">
+    <div id="student-view"></div>
+    <div id="teacher-view" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+const PASS = "1234";
+let teacherUnlocked = false;
+let currentMode = 'student';
+let memorized = [false, false, false];
+let sentences = [{c:'',p:'',k:'',kw:''},{c:'',p:'',k:'',kw:''},{c:'',p:'',k:'',kw:''}];
+let shareUrl = '';
+let copied = false;
+
+const d = new Date();
+const TODAY = d.toISOString().slice(0,10);
+document.getElementById('header-date').textContent =
+  `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
+
+function getUrlSentences() {
+  const params = new URLSearchParams(window.location.search);
+  const data = params.get('d');
+  if (!data) return null;
+  try { return JSON.parse(decodeURIComponent(escape(atob(data)))); } catch(e) { return null; }
+}
+
+function load() {
+  const urlData = getUrlSentences();
+  if (urlData && urlData.sentences) {
+    sentences = urlData.sentences;
+  } else {
+    const saved = localStorage.getItem('sentences_' + TODAY);
+    if (saved) sentences = JSON.parse(saved);
+  }
+  const mem = localStorage.getItem('memorized_' + TODAY);
+  if (mem) memorized = JSON.parse(mem);
+  render();
+}
+
+function switchMode(m) {
+  currentMode = m;
+  document.getElementById('btn-student').className = 'mode-btn' + (m==='student'?' active':'');
+  document.getElementById('btn-teacher').className = 'mode-btn' + (m==='teacher'?' active':'');
+  document.getElementById('student-view').style.display = m==='student'?'block':'none';
+  document.getElementById('teacher-view').style.display = m==='teacher'?'block':'none';
+}
+
+function toggleMemorized(i) {
+  memorized[i] = !memorized[i];
+  localStorage.setItem('memorized_' + TODAY, JSON.stringify(memorized));
+  render();
+}
+
+function highlight(text, kwStr) {
+  if (!kwStr || !kwStr.trim()) return text;
+  const kws = kwStr.split(/[,，\s]+/).filter(k => k.trim());
+  let r = text;
+  kws.forEach(kw => {
+    const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    r = r.replace(new RegExp(esc, 'g'), `<span class="keyword">${kw}</span>`);
+  });
+  return r;
+}
+
+function generateLink() {
+  const s = sentences.map((x,i) => {
+    const el = (id) => document.getElementById(id);
+    return {
+      c: el('c'+i) ? el('c'+i).value : x.c,
+      p: el('p'+i) ? el('p'+i).value : x.p,
+      k: el('k'+i) ? el('k'+i).value : x.k,
+      kw: el('kw'+i) ? el('kw'+i).value : x.kw,
+    };
+  });
+  sentences = s;
+  localStorage.setItem('sentences_' + TODAY, JSON.stringify(sentences));
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify({ date: TODAY, sentences: s }))));
+  const base = window.location.origin + window.location.pathname;
+  shareUrl = base + '?d=' + encoded;
+  render();
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(shareUrl).then(() => {
+    copied = true;
+    render();
+    setTimeout(() => { copied = false; render(); }, 2000);
+  });
+}
+
+function renderStudent() {
+  const filled = sentences.filter(s => s.c.trim()).length;
+  const doneCount = memorized.filter(Boolean).length;
+  const urlData = getUrlSentences();
+  let html = '';
+
+  if (filled === 0 && !urlData) {
+    html += `<div class="install-hint">
+      <strong>홈 화면에 추가하는 방법 (아이폰)</strong><br>
+      사파리 하단 공유 버튼 → "홈 화면에 추가" → 추가
+    </div>
+    <div class="empty-state"><p>아직 오늘의 문장이 없어요.<br>선생님이 링크를 보내주실 거예요!</p></div>`;
+  } else {
+    html += `<div class="date-row">
+      <span class="date-text">${filled}문장 준비됨</span>
+      <span class="progress-text">${doneCount}/${filled} 완료</span>
+    </div>`;
+    for (let i = 0; i < 3; i++) {
+      const s = sentences[i];
+      const mem = memorized[i];
+      if (s.c.trim()) {
+        const hl = highlight(s.c, s.kw);
+        const kws = s.kw ? s.kw.split(/[,，\s]+/).filter(k=>k.trim()) : [];
+        html += `<div class="sentence-card${mem?' memorized':''}">
+          <div class="card-top">
+            <span class="sentence-num">문장 ${i+1}</span>
+            <button class="check-btn${mem?' done':''}" onclick="toggleMemorized(${i})">
+              <span class="check-dot"></span>${mem?'외웠어요':'외웠어요?'}
+            </button>
+          </div>
+          <div class="chinese">${hl}</div>
+          <div class="pinyin">${s.p}</div>
+          <div class="korean">${s.k}</div>
+          ${kws.length?`<div class="keywords-row">${kws.map(k=>`<span class="kw-tag">${k}</span>`).join('')}</div>`:''}
+        </div>`;
+      } else {
+        html += `<div class="empty-card">문장 ${i+1} 준비 중</div>`;
+      }
+    }
+  }
+  document.getElementById('student-view').innerHTML = html;
+}
+
+function renderTeacher() {
+  const tv = document.getElementById('teacher-view');
+  if (!teacherUnlocked) {
+    tv.innerHTML = `<div class="lock-section">
+      <div class="lock-icon">🔒</div>
+      <p>선생님 전용 공간이에요</p>
+      <input type="password" id="pw-input" placeholder="비밀번호" maxlength="10" onkeydown="if(event.key==='Enter')tryUnlock()">
+      <button class="unlock-btn" onclick="tryUnlock()">확인</button>
+      <p class="pw-hint">기본 비밀번호: 1234</p>
+    </div>`;
+    return;
+  }
+  let html = `<div class="teacher-section">`;
+  for (let i = 0; i < 3; i++) {
+    html += `<div class="card-editor">
+      <div class="card-editor-title">문장 ${i+1}</div>
+      <div class="input-group"><label>중국어</label><input id="c${i}" value="${sentences[i].c}" placeholder="예: 你好！"></div>
+      <div class="input-group"><label>병음</label><input id="p${i}" value="${sentences[i].p}" placeholder="예: Nǐ hǎo!"></div>
+      <div class="input-group"><label>한국어 뜻</label><input id="k${i}" value="${sentences[i].k}" placeholder="예: 안녕하세요!"></div>
+      <div class="input-group"><label>핵심 단어 (쉼표로 구분)</label><input id="kw${i}" value="${sentences[i].kw||''}" placeholder="예: 你好"></div>
+    </div>`;
+  }
+  html += `<button class="generate-btn" onclick="generateLink()">학생 공유 링크 만들기</button>`;
+  if (shareUrl) {
+    html += `<div class="share-box">
+      <h3>공유 링크가 만들어졌어요!</h3>
+      <p>이 링크를 카카오톡으로 학생들에게 보내주세요.<br>학생들이 링크를 열면 오늘 문장이 바로 보여요.</p>
+      <div class="share-url">${shareUrl}</div>
+      <button class="copy-btn${copied?' copied':''}" onclick="copyLink()">${copied?'복사됐어요!':'링크 복사하기'}</button>
+    </div>`;
+  }
+  html += `</div>`;
+  tv.innerHTML = html;
+}
+
+function tryUnlock() {
+  const pw = document.getElementById('pw-input').value;
+  if (pw === PASS) { teacherUnlocked = true; render(); }
+  else { alert('비밀번호가 틀렸어요'); }
+}
+
+function render() { renderStudent(); renderTeacher(); }
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+load();
+</script>
+</body>
+</html>
